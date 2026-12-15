@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-insatsu-actor
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.insatsuactorplanning.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-insatsu-actor")
+  (:iri-base "https://itonami.cloud/ns/insatsu-actor-planning#")
+
+  (class :insatsu-actor-planning/ActorIdentity
+    (:extends [:kotoba/Resource])
+    (:implements [:insatsu-actor-planning/DomainGovernedArtifact])
+    (:primary-key :insatsu-actor-planning/entityId)
+    (:required [:insatsu-actor-planning/entityId :insatsu-actor-planning/didValue :insatsu-actor-planning/manifestUri :insatsu-actor-planning/didDocUri :insatsu-actor-planning/isRevoked :insatsu-actor-planning/registeredAt])
+    (:invariant "An ActorIdentity must have a valid DID value and a non-revoked status before any CellPlan can be produced for it.")
+    (:meaning "governed-identity"))
+
+  (class :insatsu-actor-planning/CellPlan
+    (:extends [:kotoba/Resource])
+    (:implements [:insatsu-actor-planning/DomainGovernedArtifact])
+    (:primary-key :insatsu-actor-planning/entityId)
+    (:required [:insatsu-actor-planning/entityId :insatsu-actor-planning/planStatus :insatsu-actor-planning/effectCount :insatsu-actor-planning/totalPayloadBytes :insatsu-actor-planning/generatedAt :insatsu-actor-planning/isPure])
+    (:invariant "A CellPlan must be isPure=true and must never trigger any side effect; it only describes what would be written.")
+    (:meaning "pure-boundary"))
+
+  (class :insatsu-actor-planning/GateAttestation
+    (:extends [:kotoba/Resource])
+    (:implements [:insatsu-actor-planning/DomainGovernedArtifact])
+    (:primary-key :insatsu-actor-planning/entityId)
+    (:required [:insatsu-actor-planning/entityId :insatsu-actor-planning/attestationType :insatsu-actor-planning/isGranted :insatsu-actor-planning/issuedAt :insatsu-actor-planning/expiresAt])
+    (:invariant "A GateAttestation must have isGranted=true and must not be expired (expiresAt > current time) to gate a CellPlan.")
+    (:meaning "temporal-gate"))
+
+  (class :insatsu-actor-planning/RecordEffect
+    (:extends [:kotoba/Resource])
+    (:implements [:insatsu-actor-planning/DomainGovernedArtifact])
+    (:primary-key :insatsu-actor-planning/entityId)
+    (:required [:insatsu-actor-planning/entityId :insatsu-actor-planning/targetCollection :insatsu-actor-planning/recordKey :insatsu-actor-planning/payloadSizeBytes :insatsu-actor-planning/isExecutable])
+    (:invariant "A RecordEffect must have isExecutable=false within the planning boundary; execution is deferred to a separate repository.")
+    (:meaning "deferred-effect"))
+
+  (class :insatsu-actor-planning/StorageProfile
+    (:extends [:kotoba/Resource])
+    (:implements [:insatsu-actor-planning/DomainGovernedArtifact])
+    (:primary-key :insatsu-actor-planning/entityId)
+    (:required [:insatsu-actor-planning/entityId :insatsu-actor-planning/profileName :insatsu-actor-planning/maxRecordSizeBytes :insatsu-actor-planning/isDefault :insatsu-actor-planning/configuredAt])
+    (:invariant "A MurakumoBoundary must have hasSocketAccess=false and hasKeyAccess=false; any violation invalidates the boundary.")
+    (:meaning "isolation-boundary"))
+
+  (class :insatsu-actor-planning/MurakumoBoundary
+    (:extends [:kotoba/Resource])
+    (:implements [:insatsu-actor-planning/DomainGovernedArtifact])
+    (:primary-key :insatsu-actor-planning/entityId)
+    (:required [:insatsu-actor-planning/entityId :insatsu-actor-planning/sourcePath :insatsu-actor-planning/functionCount :insatsu-actor-planning/hasSocketAccess :insatsu-actor-planning/hasKeyAccess :insatsu-actor-planning/lastVerifiedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "The pure .cljc planning boundary implemented in src/insatsu/murakumo.cljk; represents the code artifact that enforces the plan-does-not-execute separation."))
+
+  (relation :insatsu-actor-planning/actorIdentityHasCellPlan
+    (:from :insatsu-actor-planning/ActorIdentity)
+    (:to :insatsu-actor-planning/CellPlan)
+    (:foreign-key :insatsu-actor-planning/entityId))
+
+  (relation :insatsu-actor-planning/cellPlanContainsRecordEffect
+    (:from :insatsu-actor-planning/CellPlan)
+    (:to :insatsu-actor-planning/RecordEffect)
+    (:foreign-key :insatsu-actor-planning/entityId))
+
+  (relation :insatsu-actor-planning/gateAttestationGatesCellPlan
+    (:from :insatsu-actor-planning/GateAttestation)
+    (:to :insatsu-actor-planning/CellPlan)
+    (:foreign-key :insatsu-actor-planning/entityId))
+
+  (relation :insatsu-actor-planning/actorIdentityUsesStorageProfile
+    (:from :insatsu-actor-planning/ActorIdentity)
+    (:to :insatsu-actor-planning/StorageProfile)
+    (:foreign-key :insatsu-actor-planning/entityId))
+
+  (relation :insatsu-actor-planning/murakumoBoundaryProducesCellPlan
+    (:from :insatsu-actor-planning/MurakumoBoundary)
+    (:to :insatsu-actor-planning/CellPlan)
+    (:foreign-key :insatsu-actor-planning/entityId))
+
+  (action :insatsu-actor-planning/register-actor-identity
+    (:target :insatsu-actor-planning/ActorIdentity)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new actor identity by composing a DID from the actor-manifest.jsonld and .well-known/did.json artifacts."))
+
+  (action :insatsu-actor-planning/evaluate-cell-plan
+    (:target :insatsu-actor-planning/CellPlan)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Invokes the pure cell-plan function to produce a :blocked or :ready plan with :mst/put-record effect descriptions based on gate attestations."))
+
+  (action :insatsu-actor-planning/revoke-gate-attestation
+    (:target :insatsu-actor-planning/GateAttestation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a gate attestation as no longer granted, preventing any cell plans gated by it from proceeding."))
+
+  (action :insatsu-actor-planning/verify-murakumo-purity
+    (:target :insatsu-actor-planning/MurakumoBoundary)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs verification checks on the murakumo.cljk boundary to confirm it opens no sockets, holds no keys, and writes to no PDS."))
+
+  (action :insatsu-actor-planning/update-storage-profile
+    (:target :insatsu-actor-planning/StorageProfile)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Updates constraints and targets in a storage profile from storage-profile.edn configuration."))
+
+)
