@@ -2,115 +2,135 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.insatsuactorplanning.ontology
+(ontology cloud.itonami.insatsuactorboundary.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-insatsu-actor")
-  (:iri-base "https://itonami.cloud/ns/insatsu-actor-planning#")
+  (:iri-base "https://itonami.cloud/ns/insatsu-actor-boundary#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :insatsu-actor-planning/ActorIdentity
+  (class :insatsu-actor-boundary/ActorIdentity
     (:extends [:kotoba/Resource])
-    (:implements [:insatsu-actor-planning/DomainGovernedArtifact])
-    (:primary-key :insatsu-actor-planning/entityId)
-    (:required [:insatsu-actor-planning/entityId :insatsu-actor-planning/didValue :insatsu-actor-planning/manifestUri :insatsu-actor-planning/didDocUri :insatsu-actor-planning/isRevoked :insatsu-actor-planning/registeredAt])
-    (:invariant "An ActorIdentity must have a valid DID value and a non-revoked status before any CellPlan can be produced for it.")
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :insatsu-actor-boundary/entityId)
+    (:required [:insatsu-actor-boundary/entityId :insatsu-actor-boundary/didIdentifier :insatsu-actor-boundary/manifestDigest :insatsu-actor-boundary/registrationTimestamp :insatsu-actor-boundary/identityActive])
+    (:invariant "An ActorIdentity must carry a valid DID from .well-known/did.json and a manifestDigest matching actor-manifest.jsonld; identityActive must b")
     (:meaning "governed-identity"))
 
-  (class :insatsu-actor-planning/CellPlan
+  (class :insatsu-actor-boundary/CellPlan
     (:extends [:kotoba/Resource])
-    (:implements [:insatsu-actor-planning/DomainGovernedArtifact])
-    (:primary-key :insatsu-actor-planning/entityId)
-    (:required [:insatsu-actor-planning/entityId :insatsu-actor-planning/planStatus :insatsu-actor-planning/effectCount :insatsu-actor-planning/totalPayloadBytes :insatsu-actor-planning/generatedAt :insatsu-actor-planning/isPure])
-    (:invariant "A CellPlan must be isPure=true and must never trigger any side effect; it only describes what would be written.")
-    (:meaning "pure-boundary"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :insatsu-actor-boundary/entityId)
+    (:required [:insatsu-actor-boundary/entityId :insatsu-actor-boundary/planStatus :insatsu-actor-boundary/effectCount :insatsu-actor-boundary/planningTimestamp])
+    (:invariant "A CellPlan with planStatus :blocked must have zero recordEffects linked; a :ready plan must have at least one RecordEffect and all required")
+    (:meaning "pure-planning-artifact"))
 
-  (class :insatsu-actor-planning/GateAttestation
+  (class :insatsu-actor-boundary/GateAttestation
     (:extends [:kotoba/Resource])
-    (:implements [:insatsu-actor-planning/DomainGovernedArtifact])
-    (:primary-key :insatsu-actor-planning/entityId)
-    (:required [:insatsu-actor-planning/entityId :insatsu-actor-planning/attestationType :insatsu-actor-planning/isGranted :insatsu-actor-planning/issuedAt :insatsu-actor-planning/expiresAt])
-    (:invariant "A GateAttestation must have isGranted=true and must not be expired (expiresAt > current time) to gate a CellPlan.")
-    (:meaning "temporal-gate"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :insatsu-actor-boundary/entityId)
+    (:required [:insatsu-actor-boundary/entityId :insatsu-actor-boundary/attestationDigest :insatsu-actor-boundary/revoked :insatsu-actor-boundary/revocationTimestamp :insatsu-actor-boundary/gateLevel])
+    (:invariant "A GateAttestation with revoked=true must not be linked as a requiredAttestation to any CellPlan with planStatus :ready.")
+    (:meaning "admission-gate"))
 
-  (class :insatsu-actor-planning/RecordEffect
+  (class :insatsu-actor-boundary/MurakumoBoundary
     (:extends [:kotoba/Resource])
-    (:implements [:insatsu-actor-planning/DomainGovernedArtifact])
-    (:primary-key :insatsu-actor-planning/entityId)
-    (:required [:insatsu-actor-planning/entityId :insatsu-actor-planning/targetCollection :insatsu-actor-planning/recordKey :insatsu-actor-planning/payloadSizeBytes :insatsu-actor-planning/isExecutable])
-    (:invariant "A RecordEffect must have isExecutable=false within the planning boundary; execution is deferred to a separate repository.")
-    (:meaning "deferred-effect"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :insatsu-actor-boundary/entityId)
+    (:required [:insatsu-actor-boundary/entityId :insatsu-actor-boundary/purityScore :insatsu-actor-boundary/boundaryEnforced :insatsu-actor-boundary/lastVerificationTimestamp :insatsu-actor-boundary/violationCount])
+    (:invariant "A MurakumoBoundary with boundaryEnforced=false must have purityScore below 1.0 and violationCount must be zero; any violationCount > 0 requi")
+    (:meaning "purity-enforcement"))
 
-  (class :insatsu-actor-planning/StorageProfile
+  (class :insatsu-actor-boundary/RecordEffect
     (:extends [:kotoba/Resource])
-    (:implements [:insatsu-actor-planning/DomainGovernedArtifact])
-    (:primary-key :insatsu-actor-planning/entityId)
-    (:required [:insatsu-actor-planning/entityId :insatsu-actor-planning/profileName :insatsu-actor-planning/maxRecordSizeBytes :insatsu-actor-planning/isDefault :insatsu-actor-planning/configuredAt])
-    (:invariant "A MurakumoBoundary must have hasSocketAccess=false and hasKeyAccess=false; any violation invalidates the boundary.")
-    (:meaning "isolation-boundary"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :insatsu-actor-boundary/entityId)
+    (:required [:insatsu-actor-boundary/entityId :insatsu-actor-boundary/effectType :insatsu-actor-boundary/payloadDigest :insatsu-actor-boundary/reviewable :insatsu-actor-boundary/generationTimestamp])
+    (:invariant "A RecordEffect must have reviewable=true and effectType must be mst/put-record; no RecordEffect may exist without a parent CellPlan link.")
+    (:meaning "reviewable-effect-description"))
 
-  (class :insatsu-actor-planning/MurakumoBoundary
+  (class :insatsu-actor-boundary/StorageProfile
     (:extends [:kotoba/Resource])
-    (:implements [:insatsu-actor-planning/DomainGovernedArtifact])
-    (:primary-key :insatsu-actor-planning/entityId)
-    (:required [:insatsu-actor-planning/entityId :insatsu-actor-planning/sourcePath :insatsu-actor-planning/functionCount :insatsu-actor-planning/hasSocketAccess :insatsu-actor-planning/hasKeyAccess :insatsu-actor-planning/lastVerifiedAt])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "The pure .cljc planning boundary implemented in src/insatsu/murakumo.cljk; represents the code artifact that enforces the plan-does-not-execute separation."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :insatsu-actor-boundary/entityId)
+    (:required [:insatsu-actor-boundary/entityId :insatsu-actor-boundary/profileDigest :insatsu-actor-boundary/retentionDays :insatsu-actor-boundary/egressAllowed :insatsu-actor-boundary/lastUpdatedTimestamp])
+    (:invariant "A StorageProfile with egressAllowed=false must have retentionDays >= 0; the profileDigest must match the current storage-profile.edn content")
+    (:meaning "storage-governance"))
 
-  (relation :insatsu-actor-planning/actorIdentityHasCellPlan
-    (:from :insatsu-actor-planning/ActorIdentity)
-    (:to :insatsu-actor-planning/CellPlan)
-    (:foreign-key :insatsu-actor-planning/entityId))
+  (relation :insatsu-actor-boundary/actorIdentityHasCellPlan
+    (:from :insatsu-actor-boundary/ActorIdentity)
+    (:to :insatsu-actor-boundary/CellPlan)
+    (:foreign-key :insatsu-actor-boundary/entityId))
 
-  (relation :insatsu-actor-planning/cellPlanContainsRecordEffect
-    (:from :insatsu-actor-planning/CellPlan)
-    (:to :insatsu-actor-planning/RecordEffect)
-    (:foreign-key :insatsu-actor-planning/entityId))
+  (relation :insatsu-actor-boundary/cellPlanRequiresGateAttestation
+    (:from :insatsu-actor-boundary/CellPlan)
+    (:to :insatsu-actor-boundary/GateAttestation)
+    (:foreign-key :insatsu-actor-boundary/entityId))
 
-  (relation :insatsu-actor-planning/gateAttestationGatesCellPlan
-    (:from :insatsu-actor-planning/GateAttestation)
-    (:to :insatsu-actor-planning/CellPlan)
-    (:foreign-key :insatsu-actor-planning/entityId))
+  (relation :insatsu-actor-boundary/cellPlanProducesRecordEffect
+    (:from :insatsu-actor-boundary/CellPlan)
+    (:to :insatsu-actor-boundary/RecordEffect)
+    (:foreign-key :insatsu-actor-boundary/entityId))
 
-  (relation :insatsu-actor-planning/actorIdentityUsesStorageProfile
-    (:from :insatsu-actor-planning/ActorIdentity)
-    (:to :insatsu-actor-planning/StorageProfile)
-    (:foreign-key :insatsu-actor-planning/entityId))
+  (relation :insatsu-actor-boundary/actorIdentityGovernedByMurakumoBoundary
+    (:from :insatsu-actor-boundary/ActorIdentity)
+    (:to :insatsu-actor-boundary/MurakumoBoundary)
+    (:foreign-key :insatsu-actor-boundary/entityId))
 
-  (relation :insatsu-actor-planning/murakumoBoundaryProducesCellPlan
-    (:from :insatsu-actor-planning/MurakumoBoundary)
-    (:to :insatsu-actor-planning/CellPlan)
-    (:foreign-key :insatsu-actor-planning/entityId))
+  (relation :insatsu-actor-boundary/actorIdentityUsesStorageProfile
+    (:from :insatsu-actor-boundary/ActorIdentity)
+    (:to :insatsu-actor-boundary/StorageProfile)
+    (:foreign-key :insatsu-actor-boundary/entityId))
 
-  (action :insatsu-actor-planning/register-actor-identity
-    (:target :insatsu-actor-planning/ActorIdentity)
+  (cross-relation :insatsu-actor-boundary/insatsuActorBoundaryToRepositoryAnchor
+    (:from :insatsu-actor-boundary/ActorIdentity)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :insatsu-actor-boundary/repositoryAnchorId))
+
+  (cross-relation :insatsu-actor-boundary/insatsuActorBoundaryToCanonicalParent
+    (:from :insatsu-actor-boundary/ActorIdentity)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :insatsu-actor-boundary/canonicalTargetId))
+
+  (action :insatsu-actor-boundary/register-actor-identity
+    (:target :insatsu-actor-boundary/ActorIdentity)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Registers a new actor identity by composing a DID from the actor-manifest.jsonld and .well-known/did.json artifacts."))
+    (:meaning "Registers a new actor identity from the actor-manifest.jsonld and .well-known/did.json, establishing the DID-based identity for this actor within the network."))
 
-  (action :insatsu-actor-planning/evaluate-cell-plan
-    (:target :insatsu-actor-planning/CellPlan)
+  (action :insatsu-actor-boundary/evaluate-cell-plan
+    (:target :insatsu-actor-boundary/CellPlan)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Invokes the pure cell-plan function to produce a :blocked or :ready plan with :mst/put-record effect descriptions based on gate attestations."))
+    (:meaning "Evaluates a set of gate attestations against the pure .cljc planning boundary to produce a :blocked or :ready cell plan containing mst/put-record effect descriptions."))
 
-  (action :insatsu-actor-planning/revoke-gate-attestation
-    (:target :insatsu-actor-planning/GateAttestation)
+  (action :insatsu-actor-boundary/revoke-gate-attestation
+    (:target :insatsu-actor-boundary/GateAttestation)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a gate attestation as no longer granted, preventing any cell plans gated by it from proceeding."))
+    (:meaning "Revokes an existing gate attestation, preventing any cell plan that depends on it from proceeding to execution."))
 
-  (action :insatsu-actor-planning/verify-murakumo-purity
-    (:target :insatsu-actor-planning/MurakumoBoundary)
+  (action :insatsu-actor-boundary/verify-murakumo-purity
+    (:target :insatsu-actor-boundary/MurakumoBoundary)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Runs verification checks on the murakumo.cljk boundary to confirm it opens no sockets, holds no keys, and writes to no PDS."))
+    (:meaning "Runs the purity verification check to confirm that no socket, key, or PDS write has occurred within the planning process boundary."))
 
-  (action :insatsu-actor-planning/update-storage-profile
-    (:target :insatsu-actor-planning/StorageProfile)
+  (action :insatsu-actor-boundary/update-storage-profile
+    (:target :insatsu-actor-boundary/StorageProfile)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Updates constraints and targets in a storage profile from storage-profile.edn configuration."))
+    (:meaning "Updates the storage profile configuration, modifying retention, egress, and other storage behavior parameters for the actor."))
 
 )

@@ -2,7 +2,10 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { CellPlan } from './CellPlan.js';
+import type { MurakumoBoundary } from './MurakumoBoundary.js';
 import type { StorageProfile } from './StorageProfile.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +21,36 @@ import type {
 
 export namespace ActorIdentity {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'didDocUri'
-    | 'didValue'
+    | 'didIdentifier'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isRevoked'
-    | 'manifestUri'
-    | 'registeredAt'
+    | 'identityActive'
+    | 'manifestDigest'
+    | 'ontologyVerificationState'
+    | 'registrationTimestamp'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly cellPlans: CellPlan.ObjectSet;
+    readonly murakumoBoundaries: MurakumoBoundary.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
     readonly storageProfiles: StorageProfile.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -46,15 +60,9 @@ export namespace ActorIdentity {
     /**
      *   property status: active
      *
-     *   display name: 'DidDocUri'
+     *   display name: 'DidIdentifier'
      */
-    readonly didDocUri: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DidValue'
-     */
-    readonly didValue: $PropType['string'] | undefined;
+    readonly didIdentifier: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -82,21 +90,33 @@ export namespace ActorIdentity {
     /**
      *   property status: active
      *
-     *   display name: 'IsRevoked'
+     *   display name: 'IdentityActive'
      */
-    readonly isRevoked: $PropType['boolean'] | undefined;
+    readonly identityActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ManifestUri'
+     *   display name: 'ManifestDigest'
      */
-    readonly manifestUri: $PropType['string'] | undefined;
+    readonly manifestDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RegisteredAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly registeredAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegistrationTimestamp'
+     */
+    readonly registrationTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +159,7 @@ export interface ActorIdentity extends $ObjectTypeDefinition {
     strictProps: ActorIdentity.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ActorIdentity';
-    description: 'The DID-based identity of the insatsu actor, composed from actor-manifest.jsonld and .well-known/did.json.';
+    description: 'The DID-based identity manifest for this actor, establishing who this actor is within the cloud print-and-mail network.';
     displayName: 'Actor Identity';
     icon: {
       type: 'blueprint';
@@ -148,13 +168,16 @@ export interface ActorIdentity extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       cellPlans: $ObjectMetadata.Link<CellPlan, true>;
+      murakumoBoundaries: $ObjectMetadata.Link<MurakumoBoundary, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
       storageProfiles: $ObjectMetadata.Link<StorageProfile, true>;
     };
     pluralDisplayName: '';
@@ -164,21 +187,21 @@ export interface ActorIdentity extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DidDocUri'
+       *   display name: 'DidIdentifier'
        */
-      didDocUri: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DidValue'
-       */
-      didValue: $PropertyDef<'string', 'nullable', 'single'>;
+      didIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,21 +229,33 @@ export interface ActorIdentity extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsRevoked'
+       *   display name: 'IdentityActive'
        */
-      isRevoked: $PropertyDef<'boolean', 'nullable', 'single'>;
+      identityActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ManifestUri'
+       *   display name: 'ManifestDigest'
        */
-      manifestUri: $PropertyDef<'string', 'nullable', 'single'>;
+      manifestDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegisteredAt'
+       *   display name: 'OntologyVerificationState'
        */
-      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegistrationTimestamp'
+       */
+      registrationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

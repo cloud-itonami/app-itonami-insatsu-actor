@@ -17,29 +17,38 @@ import type {
 
 export namespace GateAttestation {
   export type PropertyKeys =
-    | 'attestationType'
+    | 'attestationDigest'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'expiresAt'
+    | 'gateLevel'
     | 'governanceStatus'
-    | 'isGranted'
-    | 'issuedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'revocationTimestamp'
+    | 'revoked'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly gatedCellPlans: CellPlan.ObjectSet;
+    readonly cellPlan: $SingleLinkAccessor<CellPlan>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AttestationType'
+     *   display name: 'AttestationDigest'
      */
-    readonly attestationType: $PropType['string'] | undefined;
+    readonly attestationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,9 +76,9 @@ export namespace GateAttestation {
     /**
      *   property status: active
      *
-     *   display name: 'ExpiresAt'
+     *   display name: 'GateLevel'
      */
-    readonly expiresAt: $PropType['timestamp'] | undefined;
+    readonly gateLevel: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -79,15 +88,27 @@ export namespace GateAttestation {
     /**
      *   property status: active
      *
-     *   display name: 'IsGranted'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isGranted: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IssuedAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly issuedAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RevocationTimestamp'
+     */
+    readonly revocationTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Revoked'
+     */
+    readonly revoked: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +151,7 @@ export interface GateAttestation extends $ObjectTypeDefinition {
     strictProps: GateAttestation.StrictProps;
     requiredProps: 'entityId';
     apiName: 'GateAttestation';
-    description: 'An attestation record that gates whether a cell plan is allowed to proceed; derived from gate attestations supplied to the planning boundary.';
+    description: 'An attestation record governing whether a cell plan may proceed, revocable by the actor boundary.';
     displayName: 'Gate Attestation';
     icon: {
       type: 'blueprint';
@@ -139,13 +160,13 @@ export interface GateAttestation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      gatedCellPlans: $ObjectMetadata.Link<CellPlan, true>;
+      cellPlan: $ObjectMetadata.Link<CellPlan, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,9 +175,15 @@ export interface GateAttestation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AttestationType'
+       *   display name: 'AttestationDigest'
        */
-      attestationType: $PropertyDef<'string', 'nullable', 'single'>;
+      attestationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,9 +211,9 @@ export interface GateAttestation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExpiresAt'
+       *   display name: 'GateLevel'
        */
-      expiresAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      gateLevel: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +223,27 @@ export interface GateAttestation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsGranted'
+       *   display name: 'OntologyVerificationState'
        */
-      isGranted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IssuedAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      issuedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RevocationTimestamp'
+       */
+      revocationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Revoked'
+       */
+      revoked: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *

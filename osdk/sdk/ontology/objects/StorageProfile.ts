@@ -17,15 +17,18 @@ import type {
 
 export namespace StorageProfile {
   export type PropertyKeys =
-    | 'configuredAt'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'egressAllowed'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isDefault'
-    | 'maxRecordSizeBytes'
-    | 'profileName'
+    | 'lastUpdatedTimestamp'
+    | 'ontologyVerificationState'
+    | 'profileDigest'
+    | 'repositoryAnchorId'
+    | 'retentionDays'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -37,15 +40,21 @@ export namespace StorageProfile {
     /**
      *   property status: active
      *
-     *   display name: 'ConfiguredAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly configuredAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EgressAllowed'
+     */
+    readonly egressAllowed: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -73,21 +82,33 @@ export namespace StorageProfile {
     /**
      *   property status: active
      *
-     *   display name: 'IsDefault'
+     *   display name: 'LastUpdatedTimestamp'
      */
-    readonly isDefault: $PropType['boolean'] | undefined;
+    readonly lastUpdatedTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MaxRecordSizeBytes'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly maxRecordSizeBytes: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProfileName'
+     *   display name: 'ProfileDigest'
      */
-    readonly profileName: $PropType['string'] | undefined;
+    readonly profileDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RetentionDays'
+     */
+    readonly retentionDays: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +151,7 @@ export interface StorageProfile extends $ObjectTypeDefinition {
     strictProps: StorageProfile.StrictProps;
     requiredProps: 'entityId';
     apiName: 'StorageProfile';
-    description: "Configuration profile defining storage targets and constraints for the actor's planned record writes, sourced from storage-profile.edn.";
+    description: 'A configuration profile governing storage behavior for the actor, defined in storage-profile.edn and updatable via updateStorageProfile action.';
     displayName: 'Storage Profile';
     icon: {
       type: 'blueprint';
@@ -139,10 +160,10 @@ export interface StorageProfile extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       actorIdentity: $ObjectMetadata.Link<ActorIdentity, false>;
@@ -154,15 +175,21 @@ export interface StorageProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ConfiguredAt'
+       *   display name: 'CanonicalTargetId'
        */
-      configuredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EgressAllowed'
+       */
+      egressAllowed: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,21 +217,33 @@ export interface StorageProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsDefault'
+       *   display name: 'LastUpdatedTimestamp'
        */
-      isDefault: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastUpdatedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MaxRecordSizeBytes'
+       *   display name: 'OntologyVerificationState'
        */
-      maxRecordSizeBytes: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProfileName'
+       *   display name: 'ProfileDigest'
        */
-      profileName: $PropertyDef<'string', 'nullable', 'single'>;
+      profileDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RetentionDays'
+       */
+      retentionDays: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

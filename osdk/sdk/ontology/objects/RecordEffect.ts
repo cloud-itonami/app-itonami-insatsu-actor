@@ -17,15 +17,18 @@ import type {
 
 export namespace RecordEffect {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'effectType'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'generationTimestamp'
     | 'governanceStatus'
-    | 'isExecutable'
-    | 'payloadSizeBytes'
-    | 'recordKey'
-    | 'targetCollection'
+    | 'ontologyVerificationState'
+    | 'payloadDigest'
+    | 'repositoryAnchorId'
+    | 'reviewable'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -37,9 +40,21 @@ export namespace RecordEffect {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EffectType'
+     */
+    readonly effectType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -61,33 +76,39 @@ export namespace RecordEffect {
     /**
      *   property status: active
      *
+     *   display name: 'GenerationTimestamp'
+     */
+    readonly generationTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsExecutable'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isExecutable: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PayloadSizeBytes'
+     *   display name: 'PayloadDigest'
      */
-    readonly payloadSizeBytes: $PropType['double'] | undefined;
+    readonly payloadDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RecordKey'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly recordKey: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TargetCollection'
+     *   display name: 'Reviewable'
      */
-    readonly targetCollection: $PropType['string'] | undefined;
+    readonly reviewable: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +151,7 @@ export interface RecordEffect extends $ObjectTypeDefinition {
     strictProps: RecordEffect.StrictProps;
     requiredProps: 'entityId';
     apiName: 'RecordEffect';
-    description: 'A :mst/put-record effect description within a cell plan; describes what record would be written if the plan were executed, without performing any write.';
+    description: 'A description of a single mst/put-record effect that a cell plan would produce, reviewable as a value before anything leaves the process.';
     displayName: 'Record Effect';
     icon: {
       type: 'blueprint';
@@ -139,10 +160,10 @@ export interface RecordEffect extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       cellPlan: $ObjectMetadata.Link<CellPlan, false>;
@@ -154,9 +175,21 @@ export interface RecordEffect extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EffectType'
+       */
+      effectType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -178,33 +211,39 @@ export interface RecordEffect extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'GenerationTimestamp'
+       */
+      generationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsExecutable'
+       *   display name: 'OntologyVerificationState'
        */
-      isExecutable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PayloadSizeBytes'
+       *   display name: 'PayloadDigest'
        */
-      payloadSizeBytes: $PropertyDef<'double', 'nullable', 'single'>;
+      payloadDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RecordKey'
+       *   display name: 'RepositoryAnchorId'
        */
-      recordKey: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetCollection'
+       *   display name: 'Reviewable'
        */
-      targetCollection: $PropertyDef<'string', 'nullable', 'single'>;
+      reviewable: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *

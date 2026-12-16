@@ -2,9 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ActorIdentity } from './ActorIdentity.js';
-import type { RecordEffect } from './RecordEffect.js';
 import type { GateAttestation } from './GateAttestation.js';
-import type { MurakumoBoundary } from './MurakumoBoundary.js';
+import type { RecordEffect } from './RecordEffect.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,27 +19,33 @@ import type {
 
 export namespace CellPlan {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'effectCount'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'generatedAt'
     | 'governanceStatus'
-    | 'isPure'
+    | 'ontologyVerificationState'
+    | 'planningTimestamp'
     | 'planStatus'
-    | 'totalPayloadBytes'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly actorIdentity: $SingleLinkAccessor<ActorIdentity>;
-    readonly gateAttestation: $SingleLinkAccessor<GateAttestation>;
-    readonly murakumoBoundary: $SingleLinkAccessor<MurakumoBoundary>;
     readonly recordEffects: RecordEffect.ObjectSet;
+    readonly requiredAttestations: GateAttestation.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,21 +79,21 @@ export namespace CellPlan {
     /**
      *   property status: active
      *
-     *   display name: 'GeneratedAt'
-     */
-    readonly generatedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsPure'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isPure: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PlanningTimestamp'
+     */
+    readonly planningTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -98,9 +103,9 @@ export namespace CellPlan {
     /**
      *   property status: active
      *
-     *   display name: 'TotalPayloadBytes'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly totalPayloadBytes: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -143,7 +148,7 @@ export interface CellPlan extends $ObjectTypeDefinition {
     strictProps: CellPlan.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CellPlan';
-    description: 'The pure planning artifact returned by cell-plan; contains :blocked or :ready status and effect descriptions for records that would be written.';
+    description: 'A pure planning artifact describing what records this actor would write, evaluated as :blocked or :ready with mst/put-record effect descriptions.';
     displayName: 'Cell Plan';
     icon: {
       type: 'blueprint';
@@ -152,21 +157,26 @@ export interface CellPlan extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       actorIdentity: $ObjectMetadata.Link<ActorIdentity, false>;
-      gateAttestation: $ObjectMetadata.Link<GateAttestation, false>;
-      murakumoBoundary: $ObjectMetadata.Link<MurakumoBoundary, false>;
       recordEffects: $ObjectMetadata.Link<RecordEffect, true>;
+      requiredAttestations: $ObjectMetadata.Link<GateAttestation, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,21 +210,21 @@ export interface CellPlan extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GeneratedAt'
-       */
-      generatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsPure'
+       *   display name: 'OntologyVerificationState'
        */
-      isPure: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PlanningTimestamp'
+       */
+      planningTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,9 +234,9 @@ export interface CellPlan extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'TotalPayloadBytes'
+       *   display name: 'RepositoryAnchorId'
        */
-      totalPayloadBytes: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
