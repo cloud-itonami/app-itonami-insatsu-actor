@@ -11,10 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace revokeGateAttestation {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    attestationType: {
-      displayName: 'AttestationType';
+    attestationDigest: {
+      displayName: 'AttestationDigest';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -41,11 +47,11 @@ export namespace revokeGateAttestation {
       nullable: false;
       type: 'string';
     };
-    expiresAt: {
-      displayName: 'ExpiresAt';
+    gateLevel: {
+      displayName: 'GateLevel';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'integer';
     };
     governanceStatus: {
       displayName: 'GovernanceStatus';
@@ -53,17 +59,29 @@ export namespace revokeGateAttestation {
       nullable: false;
       type: 'string';
     };
-    isGranted: {
-      displayName: 'IsGranted';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'boolean';
+      nullable: true;
+      type: 'string';
     };
-    issuedAt: {
-      displayName: 'IssuedAt';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    revocationTimestamp: {
+      displayName: 'RevocationTimestamp';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    revoked: {
+      displayName: 'Revoked';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,10 +98,12 @@ export namespace revokeGateAttestation {
   };
 
   /**
-   * Marks a gate attestation as no longer granted, preventing any cell plans gated by it from proceeding.
+   * Revokes an existing gate attestation, preventing any cell plan that depends on it from proceeding to execution.
    */
   export interface Params {
-    readonly attestationType: ActionParam.PrimitiveType<'string'>;
+    readonly attestationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -93,13 +113,17 @@ export namespace revokeGateAttestation {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly expiresAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly gateLevel?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isGranted: ActionParam.PrimitiveType<'boolean'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly issuedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly revocationTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly revoked: ActionParam.PrimitiveType<'boolean'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace revokeGateAttestation {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a gate attestation as no longer granted, preventing any cell plans gated by it from proceeding.
+     * Revokes an existing gate attestation, preventing any cell plan that depends on it from proceeding to execution.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: revokeGateAttestation.Params,
@@ -124,28 +148,31 @@ export namespace revokeGateAttestation {
 }
 
 /**
- * Marks a gate attestation as no longer granted, preventing any cell plans gated by it from proceeding.
+ * Revokes an existing gate attestation, preventing any cell plan that depends on it from proceeding to execution.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} attestationType
+ * @param {ActionParam.PrimitiveType<"string">} attestationDigest
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"timestamp">} [expiresAt]
+ * @param {ActionParam.PrimitiveType<"integer">} [gateLevel]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isGranted
- * @param {ActionParam.PrimitiveType<"timestamp">} issuedAt
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} revocationTimestamp
+ * @param {ActionParam.PrimitiveType<"boolean">} revoked
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface revokeGateAttestation extends ActionDefinition<revokeGateAttestation.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'revokeGateAttestation';
-    description: 'Marks a gate attestation as no longer granted, preventing any cell plans gated by it from proceeding.';
+    description: 'Revokes an existing gate attestation, preventing any cell plan that depends on it from proceeding to execution.';
     displayName: 'Revoke Gate Attestation';
     modifiedEntities: {
       GateAttestation: {

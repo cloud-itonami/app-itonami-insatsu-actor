@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CellPlan } from './CellPlan.js';
+import type { ActorIdentity } from './ActorIdentity.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +17,38 @@ import type {
 
 export namespace MurakumoBoundary {
   export type PropertyKeys =
+    | 'boundaryEnforced'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'functionCount'
     | 'governanceStatus'
-    | 'hasKeyAccess'
-    | 'hasSocketAccess'
-    | 'lastVerifiedAt'
-    | 'sourcePath'
+    | 'lastVerificationTimestamp'
+    | 'ontologyVerificationState'
+    | 'purityScore'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'violationCount';
 
   export interface Links {
-    readonly producedCellPlans: CellPlan.ObjectSet;
+    readonly actorIdentity: $SingleLinkAccessor<ActorIdentity>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'BoundaryEnforced'
+     */
+    readonly boundaryEnforced: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -62,39 +76,33 @@ export namespace MurakumoBoundary {
     /**
      *   property status: active
      *
-     *   display name: 'FunctionCount'
-     */
-    readonly functionCount: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'HasKeyAccess'
+     *   display name: 'LastVerificationTimestamp'
      */
-    readonly hasKeyAccess: $PropType['boolean'] | undefined;
+    readonly lastVerificationTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'HasSocketAccess'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly hasSocketAccess: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastVerifiedAt'
+     *   display name: 'PurityScore'
      */
-    readonly lastVerifiedAt: $PropType['timestamp'] | undefined;
+    readonly purityScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourcePath'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sourcePath: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -107,6 +115,12 @@ export namespace MurakumoBoundary {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ViolationCount'
+     */
+    readonly violationCount: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,7 +151,7 @@ export interface MurakumoBoundary extends $ObjectTypeDefinition {
     strictProps: MurakumoBoundary.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MurakumoBoundary';
-    description: 'The pure .cljc planning boundary implemented in src/insatsu/murakumo.cljk; represents the code artifact that enforces the plan-does-not-execute separation.';
+    description: 'The purity boundary enforced by src/insatsu/murakumo.cljc, ensuring no socket, key, or PDS write occurs within the planning process.';
     displayName: 'Murakumo Boundary';
     icon: {
       type: 'blueprint';
@@ -146,18 +160,30 @@ export interface MurakumoBoundary extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      producedCellPlans: $ObjectMetadata.Link<CellPlan, true>;
+      actorIdentity: $ObjectMetadata.Link<ActorIdentity, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'BoundaryEnforced'
+       */
+      boundaryEnforced: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,39 +211,33 @@ export interface MurakumoBoundary extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FunctionCount'
-       */
-      functionCount: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'HasKeyAccess'
+       *   display name: 'LastVerificationTimestamp'
        */
-      hasKeyAccess: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastVerificationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'HasSocketAccess'
+       *   display name: 'OntologyVerificationState'
        */
-      hasSocketAccess: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastVerifiedAt'
+       *   display name: 'PurityScore'
        */
-      lastVerifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      purityScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourcePath'
+       *   display name: 'RepositoryAnchorId'
        */
-      sourcePath: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,6 +250,12 @@ export interface MurakumoBoundary extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ViolationCount'
+       */
+      violationCount: $PropertyDef<'integer', 'nullable', 'single'>;
     };
     rid: 'ri.MurakumoBoundary';
     status: 'ACTIVE';

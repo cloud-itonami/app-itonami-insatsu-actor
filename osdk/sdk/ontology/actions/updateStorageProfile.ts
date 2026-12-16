@@ -11,17 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace updateStorageProfile {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    configuredAt: {
-      displayName: 'ConfiguredAt';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    egressAllowed: {
+      displayName: 'EgressAllowed';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,23 +53,35 @@ export namespace updateStorageProfile {
       nullable: false;
       type: 'string';
     };
-    isDefault: {
-      displayName: 'IsDefault';
+    lastUpdatedTimestamp: {
+      displayName: 'LastUpdatedTimestamp';
       multiplicity: false;
-      nullable: false;
-      type: 'boolean';
+      nullable: true;
+      type: 'timestamp';
     };
-    maxRecordSizeBytes: {
-      displayName: 'MaxRecordSizeBytes';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'double';
+      nullable: true;
+      type: 'string';
     };
-    profileName: {
-      displayName: 'ProfileName';
+    profileDigest: {
+      displayName: 'ProfileDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    retentionDays: {
+      displayName: 'RetentionDays';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,12 +98,14 @@ export namespace updateStorageProfile {
   };
 
   /**
-   * Updates constraints and targets in a storage profile from storage-profile.edn configuration.
+   * Updates the storage profile configuration, modifying retention, egress, and other storage behavior parameters for the actor.
    */
   export interface Params {
-    readonly configuredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly egressAllowed: ActionParam.PrimitiveType<'boolean'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -95,11 +115,15 @@ export namespace updateStorageProfile {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isDefault: ActionParam.PrimitiveType<'boolean'>;
+    readonly lastUpdatedTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly maxRecordSizeBytes: ActionParam.PrimitiveType<'double'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly profileName: ActionParam.PrimitiveType<'string'>;
+    readonly profileDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly retentionDays: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace updateStorageProfile {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Updates constraints and targets in a storage profile from storage-profile.edn configuration.
+     * Updates the storage profile configuration, modifying retention, egress, and other storage behavior parameters for the actor.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: updateStorageProfile.Params,
@@ -124,28 +148,31 @@ export namespace updateStorageProfile {
 }
 
 /**
- * Updates constraints and targets in a storage profile from storage-profile.edn configuration.
+ * Updates the storage profile configuration, modifying retention, egress, and other storage behavior parameters for the actor.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} [configuredAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"boolean">} egressAllowed
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isDefault
- * @param {ActionParam.PrimitiveType<"double">} maxRecordSizeBytes
- * @param {ActionParam.PrimitiveType<"string">} profileName
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastUpdatedTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} profileDigest
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} retentionDays
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface updateStorageProfile extends ActionDefinition<updateStorageProfile.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'updateStorageProfile';
-    description: 'Updates constraints and targets in a storage profile from storage-profile.edn configuration.';
+    description: 'Updates the storage profile configuration, modifying retention, egress, and other storage behavior parameters for the actor.';
     displayName: 'Update Storage Profile';
     modifiedEntities: {
       StorageProfile: {

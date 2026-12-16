@@ -14,7 +14,9 @@ export {
   ActorIdentity,
   CellPlan,
   GateAttestation,
+  RepositoryAnchor,
   MurakumoBoundary,
+  SekaiShushuDomain,
   RecordEffect,
   StorageProfile,
 } from './ontology/objects.js';

@@ -11,20 +11,20 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerActorIdentity {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    didDocUri: {
-      displayName: 'DidDocUri';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    didValue: {
-      displayName: 'DidValue';
+    didIdentifier: {
+      displayName: 'DidIdentifier';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -53,23 +53,35 @@ export namespace registerActorIdentity {
       nullable: false;
       type: 'string';
     };
-    isRevoked: {
-      displayName: 'IsRevoked';
+    identityActive: {
+      displayName: 'IdentityActive';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    manifestUri: {
-      displayName: 'ManifestUri';
+    manifestDigest: {
+      displayName: 'ManifestDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    registeredAt: {
-      displayName: 'RegisteredAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    registrationTimestamp: {
+      displayName: 'RegistrationTimestamp';
+      multiplicity: false;
+      nullable: false;
       type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,14 +98,14 @@ export namespace registerActorIdentity {
   };
 
   /**
-   * Registers a new actor identity by composing a DID from the actor-manifest.jsonld and .well-known/did.json artifacts.
+   * Registers a new actor identity from the actor-manifest.jsonld and .well-known/did.json, establishing the DID-based identity for this actor within the network.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly didDocUri: ActionParam.PrimitiveType<'string'>;
-
-    readonly didValue: ActionParam.PrimitiveType<'string'>;
+    readonly didIdentifier: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -103,11 +115,15 @@ export namespace registerActorIdentity {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isRevoked?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly identityActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly manifestUri: ActionParam.PrimitiveType<'string'>;
+    readonly manifestDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly registrationTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace registerActorIdentity {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers a new actor identity by composing a DID from the actor-manifest.jsonld and .well-known/did.json artifacts.
+     * Registers a new actor identity from the actor-manifest.jsonld and .well-known/did.json, establishing the DID-based identity for this actor within the network.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerActorIdentity.Params,
@@ -132,29 +148,31 @@ export namespace registerActorIdentity {
 }
 
 /**
- * Registers a new actor identity by composing a DID from the actor-manifest.jsonld and .well-known/did.json artifacts.
+ * Registers a new actor identity from the actor-manifest.jsonld and .well-known/did.json, establishing the DID-based identity for this actor within the network.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} didDocUri
- * @param {ActionParam.PrimitiveType<"string">} didValue
+ * @param {ActionParam.PrimitiveType<"string">} didIdentifier
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isRevoked]
- * @param {ActionParam.PrimitiveType<"string">} manifestUri
- * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
+ * @param {ActionParam.PrimitiveType<"boolean">} [identityActive]
+ * @param {ActionParam.PrimitiveType<"string">} manifestDigest
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} registrationTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerActorIdentity extends ActionDefinition<registerActorIdentity.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerActorIdentity';
-    description: 'Registers a new actor identity by composing a DID from the actor-manifest.jsonld and .well-known/did.json artifacts.';
+    description: 'Registers a new actor identity from the actor-manifest.jsonld and .well-known/did.json, establishing the DID-based identity for this actor within the network.';
     displayName: 'Register Actor Identity';
     modifiedEntities: {
       ActorIdentity: {
